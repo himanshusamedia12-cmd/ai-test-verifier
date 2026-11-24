@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import LogoutButton from "@/components/auth/LogoutButton";
 
 const navItems = [
   { label: "Requirements", href: "/requirements" },
@@ -12,7 +13,11 @@ const navItems = [
   { label: "Fix Suggestions", href: "/fix-suggestions" },
 ];
 
-export default function TopNav() {
+type TopNavProps = {
+  userEmail?: string;
+};
+
+export default function TopNav({ userEmail }: TopNavProps) {
   const pathname = usePathname();
 
   return (
@@ -25,7 +30,7 @@ export default function TopNav() {
           TestVerifier
         </Link>
 
-        <nav className="flex gap-1 overflow-x-auto">
+        <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
           {navItems.map((item) => {
             const isActive = pathname.startsWith(item.href);
             return (
@@ -43,6 +48,15 @@ export default function TopNav() {
             );
           })}
         </nav>
+
+        <div className="flex shrink-0 items-center gap-3">
+          {userEmail && (
+            <span className="hidden text-sm text-gray-500 md:inline">
+              {userEmail}
+            </span>
+          )}
+          <LogoutButton />
+        </div>
       </div>
     </header>
   );
