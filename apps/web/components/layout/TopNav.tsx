@@ -37,11 +37,10 @@ export default function TopNav({ userEmail }: TopNavProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive
                     ? "bg-purple-50 text-purple-700"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-                }`}
+                  }`}
               >
                 {item.label}
               </Link>
@@ -50,6 +49,16 @@ export default function TopNav({ userEmail }: TopNavProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-3">
+          <Link
+            href="/projects"
+            className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${pathname.startsWith("/projects")
+                ? "bg-purple-50 text-purple-700"
+                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              }`}
+          >
+            Projects
+          </Link>
+
           {userEmail && (
             <span className="hidden text-sm text-gray-500 md:inline">
               {userEmail}
