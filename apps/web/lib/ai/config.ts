@@ -12,7 +12,7 @@ type FeatureConfig = {
 export const FEATURE_CONFIG: Record<AIFeature, FeatureConfig> = {
   requirement_analysis: {
     provider: "gemini",
-    model: "gemini-3.8-flash",
+   model: "gemini-3.5-flash-lite",
     temperature: 0.2,
     expectsJson: true,
   },

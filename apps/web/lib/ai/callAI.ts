@@ -56,6 +56,12 @@ export async function callAI(
 
       const status = (error as { status?: number }).status;
 
+       console.error(
+        `[callAI] ${feature} failed with status ${status}:`,
+        error instanceof Error ? error.message : error
+      );
+         
+
       // 503 = provider is busy. Wait a little and try again.
       if (status === 503 && attempt < MAX_ATTEMPTS) {
         await sleep(1000 * attempt);
