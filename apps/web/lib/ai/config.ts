@@ -18,7 +18,7 @@ export const FEATURE_CONFIG: Record<AIFeature, FeatureConfig> = {
   },
   test_case_generation: {
     provider: "gemini",
-    model: "gemini-3.8-flash",
+    model: "gemini-3.1-flash-lite",
     temperature: 0.3,
     expectsJson: true,
   },
