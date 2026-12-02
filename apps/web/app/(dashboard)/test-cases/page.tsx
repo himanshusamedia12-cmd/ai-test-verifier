@@ -1,39 +1,56 @@
+import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import Card from "@/components/ui/Card";
-import Button from "@/components/ui/Button";
-import StatusBadge from "@/components/ui/StatusBadge";
-import DataTable from "@/components/ui/DataTable";
+import EmptyState from "@/components/ui/EmptyState";
+import TestCaseManager from "@/components/test-cases/TestCaseManager";
+import type { TestCaseRow } from "@/components/test-cases/types";
+import { createClient } from "@/lib/supabase/server";
 
-export default function TestCasesPage() {
+export default async function TestCasesPage() {
+  const supabase = await createClient();
+
+  // Row Level Security returns only the logged-in user's rows.
+  const [{ data: projects }, { data: testCases }] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id, name")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("test_cases")
+      .select(
+        "id, project_id, case_code, scenario, test_type, priority, steps, input_data, expected_result, status"
+      )
+      .order("case_code", { ascending: true }),
+  ]);
+
   return (
     <>
       <PageHeader
         title="Test Cases"
         description="Generate, edit, save and export test cases."
       />
-      <Card
-        title="Test case list"
-        description="Test cases are AI suggestions until you run them."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" disabled>Export CSV</Button>
-            <Button variant="secondary" disabled>Export Markdown</Button>
-            <Button disabled>Generate test cases</Button>
+
+      {!projects || projects.length === 0 ? (
+        <Card title="Create a project first">
+          <EmptyState
+            title="No projects yet"
+            description="Test cases are saved inside a project. Create one on the Projects page, then come back here."
+          />
+          <div className="mt-4 text-center">
+            <Link
+              href="/projects"
+              className="inline-flex rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
+            >
+              Go to Projects
+            </Link>
           </div>
-        }
-      >
-        <div className="mb-4 flex flex-wrap gap-2">
-          <StatusBadge label="Positive" tone="success" />
-          <StatusBadge label="Negative" tone="danger" />
-          <StatusBadge label="Boundary" tone="warning" />
-          <StatusBadge label="Error" tone="neutral" />
-        </div>
-        <DataTable
-          columns={["ID", "Scenario", "Type", "Priority", "Input data", "Expected result", "Status"]}
-          emptyTitle="No test cases yet"
-          emptyDescription="Analyze your requirements first, then generate positive, negative, boundary and error test cases here."
+        </Card>
+      ) : (
+        <TestCaseManager
+          projects={projects}
+          testCases={(testCases ?? []) as TestCaseRow[]}
         />
-      </Card>
+      )}
     </>
   );
 }
